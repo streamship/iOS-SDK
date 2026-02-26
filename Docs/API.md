@@ -1,58 +1,44 @@
 # API Reference
 
-## `StreamshipSDK`
+## `StreamshipConfig`
+
+- `workspaceSlug: String`
+- `apiBaseURL: URL`
+- `viewerTokenProvider: @Sendable () async throws -> StreamshipViewerToken`
+- `persistTokenInKeychain: Bool`
+
+## `StreamshipViewerToken`
+
+- `token: String`
+- `expiresAt: Date`
+
+## `StreamshipRequest`
+
+- `id: String`
+- `title: String`
+- `description: String?`
+- `status: String?`
+- `createdAt: Date?`
+- `updatedAt: Date?`
+
+## `StreamshipError`
+
+- `invalidConfig(String)`
+- `tokenUnavailable`
+- `unauthorized`
+- `rateLimited(retryAfter: TimeInterval?)`
+- `networkError(String)`
+- `decodingError(String)`
+- `serverError(status:body:)`
+
+## `Streamship`
 
 - `static let version: String`
-
-## `StreamshipConfiguration`
-
-- `workspaceSlug: String` (required)
-- `baseURL: URL` (required)
-- `path: String` (default `"/"`)
-- `viewerToken: String?` (default `nil`)
-- `query: [String: String]` (default empty)
-- `debug: Bool` (default `false`)
-
-## `StreamshipTheme`
-
-- `accentHex: String?`
-- `mode: Mode` (`system`, `light`, `dark`)
-- `hideBranding: Bool` (default `true`)
-- `compact: Bool` (default `false`)
-- `asQueryItems() -> [URLQueryItem]`
-
-## `StreamshipEventType`
-
-- `ready`
-- `requestCreated`
-- `voteChanged`
-- `commentCreated`
-- `navigate`
-- `error`
-
-## `StreamshipEvent`
-
-- `type: StreamshipEventType`
-- `data: [String: CodableValue]`
-
-## `StreamshipEmbedView` (SwiftUI)
-
-Initializer:
-
-- `configuration: StreamshipConfiguration`
-- `theme: StreamshipTheme`
-- `onEvent: (StreamshipEvent) -> Void`
-- `onOpenExternalURL: ((URL) -> Void)?`
-
-## `StreamshipEmbedUIKitView` (UIKit)
-
-Initializer:
-
-- `configuration: StreamshipConfiguration`
-- `theme: StreamshipTheme`
-- `onEvent: (StreamshipEvent) -> Void`
-- `onOpenExternalURL: ((URL) -> Void)?`
-
-Methods:
-
-- `setConfiguration(_:theme:)`
+- `configure(_ config: StreamshipConfig)`
+- `identify() async throws`
+- `refreshViewerToken(force: Bool = false) async throws`
+- `vote(requestId: String) async throws`
+- `unvote(requestId: String) async throws`
+- `comment(requestId: String, body: String) async throws`
+- `createRequest(title: String, description: String?) async throws -> StreamshipRequest`
+- `track(_ event: String, metadata: [String: AnyEncodable]?) async throws`

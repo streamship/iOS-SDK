@@ -1,39 +1,45 @@
 # Integration Guide
 
-## Integration model
+## Overview
 
-`StreamshipSDK` uses `WKWebView` to embed a Streamship workspace experience.
+Streamship iOS SDK v2 uses viewer tokens for all public API calls.
 
-- Same-origin navigation stays in-app.
-- External links are surfaced via `onOpenExternalURL`.
-- Web events arrive through `window.webkit.messageHandlers.streamship`.
+1. App calls your backend broker endpoint.
+2. Broker mints viewer token from Streamship server-to-server endpoint using `x-api-key`.
+3. App receives only `{ token, expiresAt }`.
+4. SDK sends `Authorization: Bearer <viewer_token>` on each request.
 
-## Token minting
+## Configure SDK
 
-For v1, `viewerToken` is sent as `viewer_token` query param.
+Use `Streamship.configure(_:)` with:
 
-Recommendations:
+- workspace slug
+- Streamship API base URL
+- async `viewerTokenProvider`
+- optional keychain persistence
 
-- Issue short-lived signed tokens.
-- Scope claims to workspace and user capabilities.
-- Avoid long-lived secrets in client code.
+Call `try await Streamship.identify()` after login/app boot to warm token state.
 
-## White-label defaults
+## Token lifecycle behavior
 
-`StreamshipTheme.hideBranding` defaults to `true`.
+- In-memory cache always enabled.
+- Optional keychain restore when `persistTokenInKeychain` is true.
+- Refresh when token is missing or expiring within 60 seconds.
+- On 401: refresh once, retry once.
+- On 429: max 2 exponential-backoff retries for retry-safe actions.
 
-You can adjust by environment or customer contract.
+## Backend requirement
 
-## Event handling
+Your backend must expose a broker endpoint, e.g.:
 
-Use the event callback to react to the embedded lifecycle:
+- `POST /api/streamship/viewer-token`
 
-- `.ready`: mark embed as interactive
-- `.requestCreated`: sync host-side counters
-- `.navigate`: coordinate deep links or analytics
-- `.error`: capture SDK or contract mismatches
+Reference implementation:
+
+- `Examples/nextjs-broker`
 
 ## Security notes
 
-- SDK verifies message host matches `baseURL.host` when available.
-- SDK does not execute arbitrary JavaScript from event payloads.
+- Never ship Streamship API keys in iOS binaries.
+- Never call the Streamship mint endpoint directly from iOS.
+- Keep viewer tokens short-lived.
