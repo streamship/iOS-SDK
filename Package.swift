@@ -4,7 +4,8 @@ import PackageDescription
 let package = Package(
     name: "StreamshipSDK",
     platforms: [
-        .iOS(.v14)
+        .iOS(.v14),
+        .macOS(.v12)
     ],
     products: [
         .library(
